@@ -1,0 +1,4 @@
+# Versiones fijas: este programa corre con la clave de la base de datos.
+# pytrends-modern se queda en 0.2.x a propósito (0.3 cambia de licencia).
+pytrends-modern==0.2.13
+requests==2.34.2

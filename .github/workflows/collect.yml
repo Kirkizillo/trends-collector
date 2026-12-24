@@ -1,0 +1,54 @@
+name: Collect
+
+on:
+  # Un cron por run: github.event.schedule dice qué grupo es aunque arranque tarde.
+  # Van separados porque cada grupo tarda hasta 45 minutos.
+  schedule:
+    - cron: '0 0 * * *'
+    - cron: '0 12 * * *'
+    - cron: '25 2 * * *'
+    - cron: '25 14 * * *'
+    - cron: '50 4 * * *'
+    - cron: '50 16 * * *'
+    - cron: '15 7 * * *'
+    - cron: '15 19 * * *'
+    - cron: '40 9 * * *'
+    - cron: '40 21 * * *'
+  workflow_dispatch:
+    inputs:
+      group:
+        description: Group
+        required: true
+        default: group_1
+        type: choice
+        options: [group_1, group_2, group_3, group_4, group_5]
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Collect
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          CRON: ${{ github.event.schedule }}
+          GROUP: ${{ github.event.inputs.group }}
+        run: |
+          case "$CRON" in
+            "0 0 * * *"|"0 12 * * *")    GROUP=group_1 ;;
+            "25 2 * * *"|"25 14 * * *")  GROUP=group_2 ;;
+            "50 4 * * *"|"50 16 * * *")  GROUP=group_3 ;;
+            "15 7 * * *"|"15 19 * * *")  GROUP=group_4 ;;
+            "40 9 * * *"|"40 21 * * *")  GROUP=group_5 ;;
+          esac
+          python -u collector.py "$GROUP"
